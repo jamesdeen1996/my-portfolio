@@ -88,6 +88,42 @@ export function ProjectArt({ project, className = '' }: { project: Project; clas
             <path d="M188 228 h190" strokeWidth="1" strokeOpacity="0.2" />
           </g>
         )}
+        {project.motif === 'chart' && (
+          <g fill="none" stroke={a}>
+            <line x1="196" x2="376" y1="214" y2="214" strokeWidth="2" strokeOpacity="0.6" />
+            <line x1="196" x2="196" y1="44" y2="214" strokeWidth="2" strokeOpacity="0.6" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <rect key={i} x={210 + i * 33} y={214 - [50, 82, 64, 118, 140][i]} width="20" height={[50, 82, 64, 118, 140][i]} rx="3" fill={a} fillOpacity={0.15 + i * 0.1} strokeOpacity="0.5" />
+            ))}
+            <path d="M206 150 L246 118 L280 132 L314 84 L352 60" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            {[[206, 150], [246, 118], [280, 132], [314, 84], [352, 60]].map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r="4.5" fill={a} />
+            ))}
+            <path d="M352 60 l-4 -14 m4 14 l-14 -2" strokeWidth="3" strokeLinecap="round" />
+          </g>
+        )}
+        {project.motif === 'search' && (
+          <g fill="none" stroke={a}>
+            {[0, 1, 2, 3].map((i) => (
+              <rect key={i} x="196" y={56 + i * 40} width="120" height="28" rx="6" strokeOpacity={0.2 + i * 0.12} fill={i === 2 ? a : 'none'} fillOpacity="0.18" />
+            ))}
+            <circle cx="318" cy="128" r="44" strokeWidth="4" />
+            <circle cx="318" cy="128" r="32" strokeWidth="1" strokeOpacity="0.4" />
+            <line x1="350" y1="160" x2="384" y2="196" strokeWidth="10" strokeLinecap="round" />
+          </g>
+        )}
+        {project.motif === 'route' && (
+          <g fill="none" stroke={a}>
+            <path d="M206 210 C240 170 236 120 280 112 S330 150 352 96" strokeWidth="3" strokeDasharray="10 8" strokeLinecap="round" strokeOpacity="0.7" />
+            {[[206, 210], [280, 112]].map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r="7" fill={a} fillOpacity="0.5" />
+            ))}
+            <path d="M352 96 c-22 0 -34 -16 -34 -32 a34 34 0 0 1 68 0 c0 16 -12 32 -34 32 z" strokeWidth="3" transform="translate(0 -6)" />
+            <circle cx="352" cy="58" r="11" strokeWidth="3" />
+            <path d="M190 236 h190" strokeWidth="1" strokeOpacity="0.3" />
+            <path d="M190 60 l40 -16 l40 16 l40 -16" strokeWidth="1" strokeOpacity="0.25" />
+          </g>
+        )}
         {project.motif === 'timer' && (
           <g transform="translate(290 150)" fill="none" stroke={a}>
             <circle r="86" strokeWidth="2" strokeOpacity="0.85" />
