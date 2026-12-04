@@ -55,6 +55,17 @@ export const profile = {
    * AI-animated portrait (made from the photo with vidIQ / MiniMax H3): turns, then smiles.
    * Plays once in the hero, then replays on hover. Set to undefined to use the still photo only.
    */
+  /**
+   * Music for "▶ Play Intro". Leave undefined for the built-in original ambient score, or point it at a
+   * track you own or have licensed, e.g. asset('/assets/intro-music.mp3').
+   */
+  introMusic: undefined as string | undefined,
+  /**
+   * Sound for the opening sequence (JAMES DEEN — THE SERIES). Leave undefined for the built-in original
+   * score, or point it at an audio file in public/assets/, e.g. asset('/assets/opening.mp3').
+   * Only use audio you own or have a licence for: the site is public.
+   */
+  openingSound: undefined as string | undefined,
   portraitVideo: undefined as
     | { src: string; poster: string }
     | undefined,

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { profile } from '../data/portfolio';
 import { useReducedMotionPref } from '../hooks/useMedia';
 import { EASE, Magnetic } from './fx';
+import { isMuted, setMuted, startOpeningSound, stopIntroScore } from '../lib/introSound';
 
 /**
  * The signature moment:
  * black → studio card → JAMES DEEN → THE SERIES → portrait reveal → role → ▶ PLAY
+ * The score in lib/introSound.ts is timed to these beats.
  */
 const TIMELINE = [
   { at: 300, beat: 1 }, // studio card
@@ -17,15 +19,51 @@ const TIMELINE = [
   { at: 5000, beat: 6 }, // play button
 ];
 
-export default function OpeningSequence({ onDone }: { onDone: () => void }) {
+export default function OpeningSequence({ onDone: finish }: { onDone: () => void }) {
   const reduced = useReducedMotionPref();
   const [beat, setBeat] = useState(reduced ? 6 : 0);
+  const [muted, setMutedState] = useState(isMuted);
 
   useEffect(() => {
     if (reduced) return;
     const timers = TIMELINE.map(({ at, beat }) => window.setTimeout(() => setBeat(beat), at));
     return () => timers.forEach(clearTimeout);
   }, [reduced]);
+
+  // The score starts with the animation where the browser allows sound on its own. Where it is blocked
+  // until the visitor interacts, it starts at their first click or key press, in time with the animation.
+  useEffect(() => {
+    const startedAt = performance.now();
+    let gone = false;
+    const unlock = () => {
+      cleanup();
+      startOpeningSound((performance.now() - startedAt) / 1000);
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    startOpeningSound().then((ok) => {
+      if (ok || gone) return;
+      window.addEventListener('pointerdown', unlock);
+      window.addEventListener('keydown', unlock);
+    });
+    return () => {
+      gone = true;
+      cleanup();
+    };
+  }, []);
+
+  // Skipping early cuts the score; finishing lets the last chord ring out under the next screen.
+  const onDone = useCallback(() => {
+    if (beat < 6) stopIntroScore(0.4);
+    finish();
+  }, [beat, finish]);
+
+  const toggleMute = () => {
+    setMuted(!muted);
+    setMutedState(!muted);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -56,6 +94,16 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
         animate={{ opacity: beat >= 2 ? [0, 0.9, 0.5, 1] : 0 }}
         transition={{ duration: 1.4 }}
       />
+
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-pressed={muted}
+        aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+        className="absolute left-4 top-[calc(7vh+12px)] z-[60] flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-sm text-mist transition hover:border-white/60 hover:text-bone"
+      >
+        {muted ? '🔇' : '🔊'}
+      </button>
 
       {/* studio card */}
       <AnimatePresence>
@@ -147,7 +195,7 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
       <button
         type="button"
         onClick={onDone}
-        className="absolute right-4 top-[calc(7vh+12px)] z-40 rounded-full border border-white/20 px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.2em] text-mist transition hover:border-white/60 hover:text-bone"
+        className="absolute right-4 top-[calc(7vh+12px)] z-[60] rounded-full border border-white/20 px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.2em] text-mist transition hover:border-white/60 hover:text-bone"
       >
         SKIP INTRO
       </button>

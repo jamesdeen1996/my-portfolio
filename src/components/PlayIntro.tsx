@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useIsPresent, useMotionValue } from 'framer-motion';
 import { introSlides, profile } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
 import { useReducedMotionPref } from '../hooks/useMedia';
 import { EASE } from './fx';
+import { startReelMusic, type ReelMusic } from '../lib/reelMusic';
 
 const SLIDE_MS = 3600;
 
@@ -17,6 +18,28 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
   const [phase, setPhase] = useState<'zoom' | 'reel' | 'end'>(reduced ? 'reel' : 'zoom');
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  // Soundtrack: starts with the reel (opened by a click, so sound is allowed), follows pause, fades out at the end.
+  const music = useRef<ReelMusic | null>(null);
+  useEffect(() => {
+    music.current = startReelMusic();
+    return () => {
+      music.current?.stop(0.6);
+      music.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (paused) music.current?.pause();
+    else music.current?.resume();
+  }, [paused]);
+  useEffect(() => {
+    if (phase === 'end') music.current?.stop(2);
+  }, [phase]);
+  // Fade out as soon as the reel starts closing, not after its exit animation.
+  const present = useIsPresent();
+  useEffect(() => {
+    if (!present) music.current?.stop(0.6);
+  }, [present]);
   const progress = useMotionValue(0);
 
   useEffect(() => {
