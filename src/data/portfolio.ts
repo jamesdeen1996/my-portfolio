@@ -39,7 +39,7 @@ export const profile = {
   email: 'jd.debelen21@gmail.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/debelen21/',
-    github: 'https://github.com/jamesdeen1996',
+    github: '',
     trailhead: 'https://www.salesforce.com/trailblazer/jd1996',
   },
   /** Put your PDF in public/assets/ and set the path here, e.g. asset('/assets/James_De_Belen_Resume.pdf'). */

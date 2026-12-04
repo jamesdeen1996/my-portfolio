@@ -30,7 +30,9 @@ function Intro() {
   );
 }
 
+/** "More on GitHub" card: hidden while profile.links.github is empty. */
 function Outro() {
+  if (!profile.links.github) return null;
   return (
     <a
       href={profile.links.github}
